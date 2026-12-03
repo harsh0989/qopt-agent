@@ -1,0 +1,16 @@
+# Two separate mongod processes: "primary" stands in for production (only its profiler is read),
+# "shadow" is where every experiment happens. Port 27017 = primary, 27018 = shadow.
+services:
+  primary:
+    image: mongo:8.0
+    command: ["mongod", "--wiredTigerCacheSizeGB", "1"]
+    ports: ["27017:27017"]
+    volumes: ["primary-data:/data/db"]
+  shadow:
+    image: mongo:8.0
+    command: ["mongod", "--wiredTigerCacheSizeGB", "1"]
+    ports: ["27018:27017"]
+    volumes: ["shadow-data:/data/db"]
+volumes:
+  primary-data:
+  shadow-data:
