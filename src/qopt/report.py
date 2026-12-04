@@ -24,7 +24,8 @@ def render(reports: list[CaseReport]) -> str:
         for prop, v in sorted(r.results, key=lambda x: not x[1].accepted):
             tag = "ACCEPT" if v.accepted else "REJECT"
             perf = f"{v.baseline_ms}ms -> {v.candidate_ms}ms ({v.speedup}x)" if v.candidate_ms is not None else "not measured"
-            lines.append(f"    {tag}  {prop.label()}  [{prop.source}]  {perf}")
+            src = prop.source + (f", repaired: {'; '.join(prop.repairs)}" if prop.repairs else "")
+            lines.append(f"    {tag}  {prop.label()}  [{src}]  {perf}")
             for reason in v.reasons:
                 lines.append(f"            - {reason}")
         lines.append("")

@@ -22,13 +22,16 @@ def score(reports: list[CaseReport], cases: list[PlantedCase], proposer_name: st
     planted_seen = {by_shape[r.shape.shape_id].name for r in reports if r.shape.shape_id in by_shape}
     expected = {c.name for c in cases if c.expected}
     fixed, speedups, matches = [], [], []
-    total_props = rejected = 0
+    total_props = rejected = repaired = repaired_accepted = 0
     per_case = {}
     for r in reports:
         case = by_shape.get(r.shape.shape_id)
-        for _, v in r.results:
+        for p, v in r.results:
             total_props += 1
             rejected += 0 if v.accepted else 1
+            if p.repairs:
+                repaired += 1
+                repaired_accepted += 1 if v.accepted else 0
         best = r.best
         if best:
             fixed.append(r)
@@ -45,6 +48,10 @@ def score(reports: list[CaseReport], cases: list[PlantedCase], proposer_name: st
                 "fixed": best is not None,
                 "speedup": best[1].speedup if best else None,
                 "fix": best[0].label() if best else None,
+                "fix_repaired": bool(best and best[0].repairs),
+                "baseline_ms": best[1].baseline_ms if best else None,
+                "candidate_ms": best[1].candidate_ms if best else None,
+                "calls": r.shape.count,
                 "proposals": len(r.results),
             }
     n = len(reports)
@@ -60,6 +67,8 @@ def score(reports: list[CaseReport], cases: list[PlantedCase], proposer_name: st
         "proposals": total_props,
         "rejected": rejected,
         "rejected_pct": round(100 * rejected / total_props, 1) if total_props else None,
+        "repaired": repaired,                    # proposals that only parsed after a format repair
+        "repaired_accepted": repaired_accepted,  # of those, how many passed every validator gate
         "per_case": per_case,
     }
 
@@ -96,12 +105,15 @@ def run_eval(
 
 
 def format_table(res: dict) -> str:
-    head = f"{'proposer':<12}{'slow':>5}{'fixed':>7}{'fixed%':>8}{'median x':>10}{'known fix':>11}{'props':>7}{'rejected%':>11}"
+    w = max([12, *(len(r["proposer"]) + 2 for r in res["results"])])
+    head = (f"{'proposer':<{w}}{'slow':>5}{'fixed':>7}{'fixed%':>8}{'median x':>10}{'known fix':>11}{'props':>7}"
+            f"{'rejected%':>11}{'repaired':>10}{'malformed':>11}")
     rows = [head, "-" * len(head)]
     for r in res["results"]:
         rows.append(
-            f"{r['proposer']:<12}{r['slow_shapes']:>5}{r['fixed']:>7}{r['fixed_pct']:>8}"
+            f"{r['proposer']:<{w}}{r['slow_shapes']:>5}{r['fixed']:>7}{r['fixed_pct']:>8}"
             f"{str(r['median_speedup']):>10}{r['matches_known_fix']:>11}{r['proposals']:>7}{str(r['rejected_pct']):>11}"
+            f"{r['repaired']:>10}{str(r.get('malformed_proposals', '-')):>11}"
         )
     return "\n".join(rows)
 

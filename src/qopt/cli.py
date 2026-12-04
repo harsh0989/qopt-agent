@@ -20,6 +20,8 @@ def _proposer(name: str, settings: Settings):
         return AdversarialProposer()
     if name == "llm":
         return LLMProposer(model=settings.model)
+    if name.startswith("llm:"):  # llm:<model>, so one eval can compare several models
+        return LLMProposer(model=name[len("llm:"):])
     raise SystemExit(f"unknown proposer {name!r}")
 
 

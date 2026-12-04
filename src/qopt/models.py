@@ -36,6 +36,9 @@ class Proposal(BaseModel):
     rewrite: QuerySpec | None = None
     rationale: str = ""
     source: str = ""
+    # Format slips fixed while parsing LLM output (e.g. keys sent as [field, dir] pairs). Empty when the
+    # output matched the tool schema. Kept so the eval can report clean and repaired proposals separately.
+    repairs: list[str] = Field(default_factory=list)
 
     def label(self) -> str:
         parts = [ix.label() for ix in self.indexes]

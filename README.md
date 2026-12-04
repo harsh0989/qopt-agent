@@ -35,6 +35,16 @@ There is no dataset to download. `qopt seed` generates it: `orders` (default 500
     # one command that does all of the above and prints the metrics table
     qopt eval --orders 200000 --proposers heuristic,adversarial,llm --out results.json
 
+### Local models through Ollama
+
+Ollama (0.14 or later) serves the Anthropic Messages API, so the LLM proposer can use a local model with no code change. The model must support tool calls (`gemma2` and `llama3` do not).
+
+    export ANTHROPIC_BASE_URL=http://localhost:11434
+    export ANTHROPIC_API_KEY=ollama      # any non-empty value
+    qopt eval --proposers heuristic,adversarial,llm:qwen2.5:14b,llm:gemma4:latest
+
+`llm:<model>` picks the model per proposer, so one eval can compare several. Ollama does not enforce the tool schema, so local models often send near-miss formats (keys as `[field, 1]` pairs, `"ASC"`, a missing `kind`). The parser repairs unambiguous slips, records each repair on the proposal, and the eval reports repaired proposals in their own column.
+
 Connection settings come from `QOPT_PRIMARY_URI`, `QOPT_PRIMARY_DB`, `QOPT_SHADOW_URI`, `QOPT_SHADOW_DB` and `QOPT_MODEL`.
 
 `seed` and `eval` drop and rebuild the `orders` and `customers` collections in the primary database. Do not point them at real data. The only guard is a refusal to run when primary and shadow are the same server and database name.

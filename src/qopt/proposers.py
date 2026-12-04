@@ -242,14 +242,71 @@ def _pairs(raw: Any) -> list[tuple[str, int]]:
     return [(str(k["field"]), int(k["direction"])) for k in raw]
 
 
+_DIRECTIONS = {"1": 1, "asc": 1, "ascending": 1, "-1": -1, "desc": -1, "descending": -1}
+
+
+def _repair_keys(raw: Any, notes: list[str]) -> Any:
+    """Bring near-miss key formats to [{"field": f, "direction": d}]. Only unambiguous slips are
+    repaired; anything else is returned unchanged so the strict parse still rejects it."""
+    if isinstance(raw, dict) and "field" not in raw:
+        notes.append("keys sent as a {field: direction} object")
+        raw = [{"field": k, "direction": v} for k, v in raw.items()]
+    if not isinstance(raw, list):
+        return raw
+    while len(raw) == 1 and isinstance(raw[0], list) and raw[0] and isinstance(raw[0][0], list):
+        notes.append("keys nested one level too deep")
+        raw = raw[0]
+    out = []
+    for k in raw:
+        if isinstance(k, list) and len(k) == 2 and isinstance(k[0], str):
+            notes.append("keys sent as [field, direction] pairs")
+            k = {"field": k[0], "direction": k[1]}
+        if isinstance(k, dict) and isinstance(k.get("direction"), str):
+            d = _DIRECTIONS.get(k["direction"].strip().lower())
+            if d is not None:
+                notes.append("direction sent as a string")
+                k = {**k, "direction": d}
+        out.append(k)
+    return out
+
+
+def _repair_item(item: Any, notes: list[str]) -> Any:
+    if not isinstance(item, dict):
+        return item
+    item = dict(item)
+    if isinstance(item.get("indexes"), dict):
+        notes.append("indexes sent as one object, not a list")
+        item["indexes"] = [item["indexes"]]
+    if isinstance(item.get("indexes"), list):
+        item["indexes"] = [
+            {**ix, "keys": _repair_keys(ix.get("keys"), notes)} if isinstance(ix, dict) else ix
+            for ix in item["indexes"]
+        ]
+    if isinstance(item.get("rewrite"), dict) and "sort" in item["rewrite"]:
+        item["rewrite"] = {**item["rewrite"], "sort": _repair_keys(item["rewrite"]["sort"], notes)}
+    if item.get("kind") is None and (item.get("indexes") or item.get("rewrite")):
+        notes.append("kind missing, inferred from the content")
+        item["kind"] = "rewrite" if item.get("rewrite") else "index"
+    return item
+
+
 def parse_tool_input(data: dict, default_collection: str) -> tuple[list[Proposal], list[str]]:
-    """Validate the model's tool call. Malformed items are dropped but counted, because a model
-    that often returns malformed output is itself a result worth reporting."""
+    """Validate the model's tool call. Unambiguous format slips (see _repair_keys and _repair_item)
+    are repaired and recorded on the proposal's `repairs`, so clean and repaired output can be
+    reported separately. Anything still malformed is dropped but counted, because a model that
+    often returns malformed output is itself a result worth reporting."""
     data = json_util.loads(json.dumps(data))  # rehydrate {"$date": ...} into datetimes
     proposals: list[Proposal] = []
     errors: list[str] = []
-    for i, item in enumerate(data.get("proposals", [])):
+    items = data.get("proposals", [])
+    shared_notes: list[str] = []
+    if isinstance(items, dict):
+        shared_notes.append("proposals sent as one object, not a list")
+        items = [items]
+    for i, item in enumerate(items):
+        notes = list(shared_notes)
         try:
+            item = _repair_item(item, notes)
             rewrite = None
             if item.get("rewrite"):
                 r = copy.deepcopy(item["rewrite"])
@@ -259,7 +316,8 @@ def parse_tool_input(data: dict, default_collection: str) -> tuple[list[Proposal
             idx = [IndexSpec(collection=ix["collection"], keys=_pairs(ix["keys"])) for ix in item.get("indexes", [])]
             proposals.append(
                 Proposal(kind=item["kind"], indexes=idx, rewrite=rewrite,
-                         rationale=str(item.get("rationale", ""))[:500], source="llm")
+                         rationale=str(item.get("rationale", ""))[:500], source="llm",
+                         repairs=list(dict.fromkeys(notes)))
             )
         except Exception as e:  # noqa: BLE001 - any malformed item is dropped and recorded
             errors.append(f"proposal {i}: {type(e).__name__}: {e}")
@@ -276,6 +334,7 @@ class LLMProposer:
             client = anthropic.Anthropic()
         self.client = client
         self.model = model or os.environ.get("QOPT_MODEL", "claude-sonnet-5-5")
+        self.name = f"llm:{self.model}"
         self.last_errors: list[str] = []  # from the most recent call only
         self.errors: list[str] = []       # every call so far; what the eval counts
 

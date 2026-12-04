@@ -148,6 +148,37 @@ def test_parse_tool_input_valid_and_malformed():
     assert props[1].rewrite.sort == [("t", -1)]
 
 
+def test_parse_tool_input_repairs_near_misses_and_records_them():
+    # formats seen from qwen2.5:14b and gemma4 through Ollama, which does not enforce the tool schema
+    data = {"proposals": [
+        {"kind": "index", "rationale": "pairs", "indexes": [{"collection": "orders", "keys": [["country", 1], ["total", -1]]}]},
+        {"kind": "index", "rationale": "nested", "indexes": [{"collection": "orders", "keys": [[["customer_id", 1]]]}]},
+        {"kind": None, "rationale": "ASC", "indexes": [{"collection": "orders", "keys": [{"field": "a", "direction": "ASC"}]}]},
+        {"kind": "index", "rationale": "object", "indexes": {"collection": "orders", "keys": {"b": -1}}},
+        {"kind": "index", "rationale": "clean", "indexes": [{"collection": "orders", "keys": [{"field": "c", "direction": 1}]}]},
+    ]}
+    props, errors = parse_tool_input(data, "orders")
+    assert errors == []
+    assert [p.indexes[0].keys for p in props] == [
+        [("country", 1), ("total", -1)], [("customer_id", 1)], [("a", 1)], [("b", -1)], [("c", 1)]]
+    assert props[0].repairs == ["keys sent as [field, direction] pairs"]
+    assert "keys nested one level too deep" in props[1].repairs
+    assert set(props[2].repairs) == {"direction sent as a string", "kind missing, inferred from the content"}
+    assert set(props[3].repairs) == {"indexes sent as one object, not a list", "keys sent as a {field: direction} object"}
+    assert props[4].repairs == []  # schema-conformant output is not marked
+
+
+def test_parse_tool_input_single_object_and_unrepairable():
+    props, errors = parse_tool_input({"proposals": {"kind": "index", "rationale": "x",
+                                     "indexes": [{"collection": "o", "keys": [{"field": "a", "direction": 1}]}]}}, "o")
+    assert len(props) == 1 and props[0].repairs == ["proposals sent as one object, not a list"]
+    # ambiguous slips stay malformed: an unknown direction word, a direction that is an object, a bare field name
+    for keys in ([{"field": "a", "direction": "up"}], [["a", {"$x": 1}]], ["a"]):
+        props, errors = parse_tool_input({"proposals": [{"kind": "index", "rationale": "x",
+                                          "indexes": [{"collection": "o", "keys": keys}]}]}, "o")
+        assert props == [] and len(errors) == 1, keys
+
+
 def test_llm_proposer_with_fake_client():
     block = SimpleNamespace(type="tool_use", input={"proposals": [
         {"kind": "index", "rationale": "x", "indexes": [{"collection": "orders", "keys": [{"field": "a", "direction": 1}]}]}]})
@@ -174,7 +205,7 @@ def test_llm_proposer_survives_missing_tool_call():
 def test_llm_proposer_counts_malformed_output_over_every_call():
     # one malformed proposal per call; the eval must see all three, not only the last call's
     bad = SimpleNamespace(type="tool_use", input={"proposals": [
-        {"kind": "index", "rationale": "x", "indexes": [{"collection": "orders", "keys": [{"field": "a", "direction": "ASC"}]}]}]})
+        {"kind": "index", "rationale": "x", "indexes": [{"collection": "orders", "keys": [{"field": "a", "direction": "up"}]}]}]})
     good = SimpleNamespace(type="tool_use", input={"proposals": []})
     replies = iter([bad, bad, bad, good])
     client = SimpleNamespace(messages=SimpleNamespace(create=lambda **kw: SimpleNamespace(content=[next(replies)])))
