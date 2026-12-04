@@ -1,0 +1,52 @@
+3 runs, orders per run: [500000]
+
+== heuristic
+   slow shapes fixed     15/15 (100%)
+   fix = known-good fix  15/15
+   speedup               median 281x, range 8.8x - 601x
+   latency before        median 153 ms (range 99 - 2129 ms)
+   latency after         median 6.1 ms (range 0.2 - 18.1 ms)
+   proposals             21, rejected by validator 6 (29%)
+      agg_revenue_by_status      8.77x     9.17x      9.3x
+      by_customer              265.56x   280.87x   284.43x
+      country_top_total        306.09x   601.37x    380.3x
+      lookup_unindexed         334.23x   283.35x   352.39x
+      rare_status_recent        13.85x    15.19x    12.62x
+
+== adversarial
+   slow shapes fixed     0/15 (0%)
+   proposals             30, rejected by validator 30 (100%)
+      agg_revenue_by_status          -         -         -
+      by_customer                    -         -         -
+      country_top_total              -         -         -
+      lookup_unindexed               -         -         -
+      rare_status_recent             -         -         -
+
+== llm:qwen2.5:14b
+   slow shapes fixed     11/15 (73%)
+   fix = known-good fix  11/11
+   speedup               median 333x, range 9.1x - 508x
+   latency before        median 121 ms (range 99 - 2018 ms)
+   latency after         median 0.4 ms (range 0.2 - 18.4 ms)
+   proposals             16, rejected by validator 5 (31%)
+   format repaired       15/16 proposals, 10 of them accepted; malformed dropped 0
+      agg_revenue_by_status          -     9.11x         -
+      by_customer              507.56x   226.97x   370.72x
+      country_top_total        338.16x   357.21x   396.19x
+      lookup_unindexed         333.11x         -         -
+      rare_status_recent        15.36x     15.4x    15.72x
+
+== llm:gemma4:latest
+   slow shapes fixed     14/15 (93%)
+   fix = known-good fix  14/14
+   speedup               median 281x, range 8.9x - 385x
+   latency before        median 145 ms (range 100 - 2126 ms)
+   latency after         median 5.7 ms (range 0.3 - 18.1 ms)
+   proposals             16, rejected by validator 1 (6%)
+   format repaired       6/16 proposals, 5 of them accepted; malformed dropped 1
+      agg_revenue_by_status      8.95x     9.27x      9.9x
+      by_customer              294.69x   266.89x   307.18x
+      country_top_total        297.89x   319.04x   336.42x
+      lookup_unindexed         345.01x         -   385.08x
+      rare_status_recent        14.85x    14.48x    13.08x
+

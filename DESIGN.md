@@ -7,11 +7,14 @@ Verified (on a MongoDB 8.3.7 build from conda-forge, Python 3.12):
 - Mutation checks: breaking the result-equality gate, the getMore attribution, and the index cleanup each made a test fail.
 - A 200k-order eval run before the last collector fix: the heuristic proposer fixed all 4 slow shapes it saw (median speedup about 118x) and the adversarial proposer had 100% of its proposals rejected.
 
+Verified later (MongoDB 8.0.38, Python 3.14, Windows; results in `results/metrics/`):
+- All tests pass on 8.0, the version `docker-compose.yml` uses.
+- Three 500k-order eval runs after the collector fix: all 5 planted slow shapes are found, including `rare_status_recent`, and the `fast_by_id` control never shows up as slow.
+- `LLMProposer` ran against real model output: qwen2.5:14b and gemma4 served by Ollama through its Anthropic-compatible API. Neither follows the tool schema exactly (see decision 7).
+
 Not verified:
-- That eval was not re-run after the last collector fix (rebuilding queries from getMore entries). That fix is covered by unit tests on a fake profile, not by the full eval. The `rare_status_recent` planted case was missed in the earlier run and should now be found. Run `qopt eval` and check `planted_missed`.
-- `LLMProposer` has never called the real API. It was tested with a fake client, so the prompt and the tool schema are unproven against real model output.
-- `docker-compose.yml` uses `mongo:8.0`. Everything above ran on 8.3.7. Explain output formats shift between versions.
-- All speedup numbers come from one machine and one run. Regenerate them on yours before quoting them.
+- `LLMProposer` has never called the Anthropic API itself, only Ollama's implementation of it.
+- Primary and shadow ran as two databases on one mongod, not two servers. Timings come from one machine. Regenerate them on yours before quoting them.
 
 ## Decisions
 

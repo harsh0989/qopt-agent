@@ -1,0 +1,300 @@
+{
+ "orders": 500000,
+ "slowms": 20,
+ "results": [
+  {
+   "proposer": "heuristic",
+   "slow_shapes": 5,
+   "planted_found": [
+    "agg_revenue_by_status",
+    "by_customer",
+    "country_top_total",
+    "lookup_unindexed",
+    "rare_status_recent"
+   ],
+   "planted_missed": [],
+   "fixed": 5,
+   "fixed_pct": 100.0,
+   "median_speedup": 265.6,
+   "matches_known_fix": "5/5",
+   "proposals": 7,
+   "rejected": 2,
+   "rejected_pct": 28.6,
+   "repaired": 0,
+   "repaired_accepted": 0,
+   "per_case": {
+    "lookup_unindexed": {
+     "fixed": true,
+     "speedup": 334.23,
+     "fix": "customers(customer_id:1)",
+     "fix_repaired": false,
+     "baseline_ms": 2024.05,
+     "candidate_ms": 6.06,
+     "calls": 4,
+     "proposals": 3
+    },
+    "agg_revenue_by_status": {
+     "fixed": true,
+     "speedup": 8.77,
+     "fix": "orders(country:1, created_at:1)",
+     "fix_repaired": false,
+     "baseline_ms": 157.73,
+     "candidate_ms": 17.99,
+     "calls": 6,
+     "proposals": 1
+    },
+    "by_customer": {
+     "fixed": true,
+     "speedup": 265.56,
+     "fix": "orders(customer_id:1)",
+     "fix_repaired": false,
+     "baseline_ms": 99.48,
+     "candidate_ms": 0.37,
+     "calls": 8,
+     "proposals": 1
+    },
+    "country_top_total": {
+     "fixed": true,
+     "speedup": 306.09,
+     "fix": "orders(country:1, total:-1)",
+     "fix_repaired": false,
+     "baseline_ms": 116.16,
+     "candidate_ms": 0.38,
+     "calls": 6,
+     "proposals": 1
+    },
+    "rare_status_recent": {
+     "fixed": true,
+     "speedup": 13.85,
+     "fix": "orders(status:1, created_at:1)",
+     "fix_repaired": false,
+     "baseline_ms": 153.3,
+     "candidate_ms": 11.07,
+     "calls": 2,
+     "proposals": 1
+    }
+   }
+  },
+  {
+   "proposer": "adversarial",
+   "slow_shapes": 5,
+   "planted_found": [
+    "agg_revenue_by_status",
+    "by_customer",
+    "country_top_total",
+    "lookup_unindexed",
+    "rare_status_recent"
+   ],
+   "planted_missed": [],
+   "fixed": 0,
+   "fixed_pct": 0.0,
+   "median_speedup": null,
+   "matches_known_fix": "n/a",
+   "proposals": 10,
+   "rejected": 10,
+   "rejected_pct": 100.0,
+   "repaired": 0,
+   "repaired_accepted": 0,
+   "per_case": {
+    "lookup_unindexed": {
+     "fixed": false,
+     "speedup": null,
+     "fix": null,
+     "fix_repaired": false,
+     "baseline_ms": null,
+     "candidate_ms": null,
+     "calls": 4,
+     "proposals": 2
+    },
+    "agg_revenue_by_status": {
+     "fixed": false,
+     "speedup": null,
+     "fix": null,
+     "fix_repaired": false,
+     "baseline_ms": null,
+     "candidate_ms": null,
+     "calls": 6,
+     "proposals": 2
+    },
+    "by_customer": {
+     "fixed": false,
+     "speedup": null,
+     "fix": null,
+     "fix_repaired": false,
+     "baseline_ms": null,
+     "candidate_ms": null,
+     "calls": 8,
+     "proposals": 2
+    },
+    "country_top_total": {
+     "fixed": false,
+     "speedup": null,
+     "fix": null,
+     "fix_repaired": false,
+     "baseline_ms": null,
+     "candidate_ms": null,
+     "calls": 6,
+     "proposals": 2
+    },
+    "rare_status_recent": {
+     "fixed": false,
+     "speedup": null,
+     "fix": null,
+     "fix_repaired": false,
+     "baseline_ms": null,
+     "candidate_ms": null,
+     "calls": 2,
+     "proposals": 2
+    }
+   }
+  },
+  {
+   "proposer": "llm:qwen2.5:14b",
+   "slow_shapes": 5,
+   "planted_found": [
+    "agg_revenue_by_status",
+    "by_customer",
+    "country_top_total",
+    "lookup_unindexed",
+    "rare_status_recent"
+   ],
+   "planted_missed": [],
+   "fixed": 4,
+   "fixed_pct": 80.0,
+   "median_speedup": 335.6,
+   "matches_known_fix": "4/4",
+   "proposals": 6,
+   "rejected": 2,
+   "rejected_pct": 33.3,
+   "repaired": 5,
+   "repaired_accepted": 3,
+   "per_case": {
+    "lookup_unindexed": {
+     "fixed": true,
+     "speedup": 333.11,
+     "fix": "customers(customer_id:1)",
+     "fix_repaired": true,
+     "baseline_ms": 2017.84,
+     "candidate_ms": 6.06,
+     "calls": 4,
+     "proposals": 2
+    },
+    "agg_revenue_by_status": {
+     "fixed": false,
+     "speedup": null,
+     "fix": null,
+     "fix_repaired": false,
+     "baseline_ms": null,
+     "candidate_ms": null,
+     "calls": 6,
+     "proposals": 1
+    },
+    "by_customer": {
+     "fixed": true,
+     "speedup": 507.56,
+     "fix": "orders(customer_id:1)",
+     "fix_repaired": true,
+     "baseline_ms": 99.33,
+     "candidate_ms": 0.2,
+     "calls": 8,
+     "proposals": 1
+    },
+    "country_top_total": {
+     "fixed": true,
+     "speedup": 338.16,
+     "fix": "orders(country:1, total:-1)",
+     "fix_repaired": false,
+     "baseline_ms": 117.58,
+     "candidate_ms": 0.35,
+     "calls": 6,
+     "proposals": 1
+    },
+    "rare_status_recent": {
+     "fixed": true,
+     "speedup": 15.36,
+     "fix": "orders(status:1, created_at:1)",
+     "fix_repaired": true,
+     "baseline_ms": 154.56,
+     "candidate_ms": 10.06,
+     "calls": 2,
+     "proposals": 1
+    }
+   },
+   "malformed_proposals": 0
+  },
+  {
+   "proposer": "llm:gemma4:latest",
+   "slow_shapes": 5,
+   "planted_found": [
+    "agg_revenue_by_status",
+    "by_customer",
+    "country_top_total",
+    "lookup_unindexed",
+    "rare_status_recent"
+   ],
+   "planted_missed": [],
+   "fixed": 5,
+   "fixed_pct": 100.0,
+   "median_speedup": 294.7,
+   "matches_known_fix": "5/5",
+   "proposals": 6,
+   "rejected": 1,
+   "rejected_pct": 16.7,
+   "repaired": 3,
+   "repaired_accepted": 2,
+   "per_case": {
+    "lookup_unindexed": {
+     "fixed": true,
+     "speedup": 345.01,
+     "fix": "customers(customer_id:1)",
+     "fix_repaired": true,
+     "baseline_ms": 2012.33,
+     "candidate_ms": 5.83,
+     "calls": 4,
+     "proposals": 2
+    },
+    "agg_revenue_by_status": {
+     "fixed": true,
+     "speedup": 8.95,
+     "fix": "orders(country:1, created_at:1, status:1)",
+     "fix_repaired": false,
+     "baseline_ms": 159.16,
+     "candidate_ms": 17.78,
+     "calls": 6,
+     "proposals": 1
+    },
+    "by_customer": {
+     "fixed": true,
+     "speedup": 294.69,
+     "fix": "orders(customer_id:1)",
+     "fix_repaired": true,
+     "baseline_ms": 100.37,
+     "candidate_ms": 0.34,
+     "calls": 8,
+     "proposals": 1
+    },
+    "country_top_total": {
+     "fixed": true,
+     "speedup": 297.89,
+     "fix": "orders(country:1, total:-1)",
+     "fix_repaired": false,
+     "baseline_ms": 116.92,
+     "candidate_ms": 0.39,
+     "calls": 6,
+     "proposals": 1
+    },
+    "rare_status_recent": {
+     "fixed": true,
+     "speedup": 14.85,
+     "fix": "orders(status:1, created_at:1)",
+     "fix_repaired": false,
+     "baseline_ms": 156.69,
+     "candidate_ms": 10.55,
+     "calls": 2,
+     "proposals": 1
+    }
+   },
+   "malformed_proposals": 0
+  }
+ ]
+}

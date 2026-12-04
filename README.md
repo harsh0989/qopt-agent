@@ -49,6 +49,19 @@ Connection settings come from `QOPT_PRIMARY_URI`, `QOPT_PRIMARY_DB`, `QOPT_SHADO
 
 `seed` and `eval` drop and rebuild the `orders` and `customers` collections in the primary database. Do not point them at real data. The only guard is a refusal to run when primary and shadow are the same server and database name.
 
+## Results
+
+Three `qopt eval` runs at 500,000 orders on MongoDB 8.0 (one machine, primary and shadow as two databases on one server). Local models served by Ollama on an RTX 5090.
+
+| proposer | slow shapes fixed | fix matches known-good index | median speedup | median latency |
+|---|---|---|---|---|
+| heuristic (ESR rules) | 15/15 | 15/15 | 281x | 153 ms -> 6.1 ms |
+| gemma4 | 14/15 | 14/14 | 281x | 145 ms -> 5.7 ms |
+| qwen2.5:14b | 11/15 | 11/11 | 333x | 121 ms -> 0.4 ms |
+| adversarial (known-bad) | 0/15 | - | - | - |
+
+The validator rejected all 30 adversarial proposals, including a rewrite that measured 218x faster but returned 1 row instead of 268, and accepted no fix that differed from the known-good one. The workload is synthetic and planted, so treat these as a harness check, not a benchmark (see `DESIGN.md`). Raw runs and the pooled summary are in `results/metrics/`; regenerate with `python results/metrics/summarize.py results/metrics/eval_*.json`.
+
 ## Tests
 
     pytest tests/test_units.py           # no database needed

@@ -3,3 +3,6 @@ __pycache__/
 .venv/
 .pytest_cache/
 results*.json
+# only the eval runs that back the README numbers are tracked
+results/*
+!results/metrics/
