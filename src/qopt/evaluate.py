@@ -86,10 +86,12 @@ def run_eval(
     out = {"orders": n_orders, "slowms": slowms, "results": []}
     for prop in proposers:
         log(f"analysing with '{prop.name}' ...")
+        errors = getattr(prop, "errors", None)  # cumulative over every slow shape the proposer saw
+        n_before = len(errors) if errors is not None else 0
         reports = run_analysis(primary, shadow, prop, validator, min_ms=slowms, top_n=20)
         out["results"].append(score(reports, cases, prop.name))
-        if getattr(prop, "last_errors", None):
-            out["results"][-1]["malformed_proposals"] = len(prop.last_errors)
+        if errors is not None:
+            out["results"][-1]["malformed_proposals"] = len(errors) - n_before
     return out
 
 

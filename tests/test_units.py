@@ -171,6 +171,19 @@ def test_llm_proposer_survives_missing_tool_call():
     assert p.propose(ProposalContext(spec=f(), plan=PlanSummary())) == [] and p.last_errors
 
 
+def test_llm_proposer_counts_malformed_output_over_every_call():
+    # one malformed proposal per call; the eval must see all three, not only the last call's
+    bad = SimpleNamespace(type="tool_use", input={"proposals": [
+        {"kind": "index", "rationale": "x", "indexes": [{"collection": "orders", "keys": [{"field": "a", "direction": "ASC"}]}]}]})
+    good = SimpleNamespace(type="tool_use", input={"proposals": []})
+    replies = iter([bad, bad, bad, good])
+    client = SimpleNamespace(messages=SimpleNamespace(create=lambda **kw: SimpleNamespace(content=[next(replies)])))
+    p = LLMProposer(client=client, model="m")
+    for _ in range(4):
+        p.propose(ProposalContext(spec=f(), plan=PlanSummary()))
+    assert p.last_errors == [] and len(p.errors) == 3
+
+
 # ---------------------------------------------------------------- config
 def test_shadow_must_differ_from_primary():
     with pytest.raises(ConfigError):

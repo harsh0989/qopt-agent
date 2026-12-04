@@ -276,9 +276,15 @@ class LLMProposer:
             client = anthropic.Anthropic()
         self.client = client
         self.model = model or os.environ.get("QOPT_MODEL", "claude-sonnet-5-5")
-        self.last_errors: list[str] = []
+        self.last_errors: list[str] = []  # from the most recent call only
+        self.errors: list[str] = []       # every call so far; what the eval counts
 
     def propose(self, ctx: ProposalContext) -> list[Proposal]:
+        proposals = self._propose(ctx)
+        self.errors.extend(self.last_errors)
+        return proposals
+
+    def _propose(self, ctx: ProposalContext) -> list[Proposal]:
         resp = self.client.messages.create(
             model=self.model,
             max_tokens=4000,
